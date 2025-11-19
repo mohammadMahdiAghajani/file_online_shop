@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>سفارش‌های من</h2>
+
+{% if orders %}
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>شماره سفارش</th>
+                <th>مبلغ کل</th>
+                <th>وضعیت</th>
+                <th>تاریخ</th>
+                <th>عملیات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>#{{ order.id }}</td>
+                <td>{{ order.total_amount|floatformat:0 }} تومان</td>
+                <td>
+                    {% if order.status == 'completed' %}
+                    <span class="badge bg-success">تکمیل شده</span>
+                    {% else %}
+                    <span class="badge bg-danger">لغو شده</span>
+                    {% endif %}
+                </td>
+                <td>{{ order.created_at|date:"Y/m/d H:i" }}</td>
+                <td>
+                    <a href="#" class="btn btn-sm btn-info">جزئیات</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">شما هنوز سفارشی ثبت نکرده‌اید.</div>
+{% endif %}
+{% endblock %}
+

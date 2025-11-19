@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ثبت‌نام - فروشگاه فایل{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 50%, #4facfe 100%);
+        background-attachment: fixed;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <!-- SVG Decorations -->
+    <svg class="svg-decoration svg-decoration-1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <path fill="rgba(255,255,255,0.1)" d="M30,-40C40.1,-28.6,50.2,-19.1,57.5,-6.7C64.8,5.7,69.3,21.1,64.8,32.1C60.3,43.1,46.8,49.7,33.4,53.4C20,57.1,6.7,57.9,-6.6,57.1C-19.9,56.3,-33.2,53.9,-44.1,47.7C-55,41.5,-63.5,31.5,-67.2,19.4C-70.9,7.3,-69.8,-6.9,-64.9,-19.2C-60,-31.5,-51.3,-41.9,-41.2,-53.3C-31.1,-64.7,-19.6,-77.1,-6.3,-75.8C7,-74.5,22,-59.6,30,-40Z" transform="translate(100 100)" />
+    </svg>
+    
+    <svg class="svg-decoration svg-decoration-2" viewBox="0 0 150 150" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="75,15 90,60 135,60 97.5,90 112.5,135 75,105 37.5,135 52.5,90 15,60 60,60" fill="rgba(255,255,255,0.1)" />
+    </svg>
+
+    <div class="auth-card fade-in-up">
+        <div class="auth-header">
+            <div class="auth-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13 17H11V15H13V17ZM13 13H11V7H13V13Z" fill="white"/>
+                    <path d="M12 6C10.9 6 10 6.9 10 8C10 9.1 10.9 10 12 10C13.1 10 14 9.1 14 8C14 6.9 13.1 6 12 6Z" fill="white"/>
+                </svg>
+            </div>
+            <h2>به جمع ما بپیوندید!</h2>
+            <p>حساب کاربری جدید بسازید و شروع کنید</p>
+        </div>
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="mb-3">
+                <label for="{{ form.username.id_for_label }}" class="form-label">
+                    <i class="bi bi-person-fill me-2"></i>{{ form.username.label }}
+                </label>
+                <div class="position-relative">
+                    {{ form.username }}
+                    <i class="bi bi-person position-absolute" style="left: 15px; top: 50%; transform: translateY(-50%); color: #f5576c;"></i>
+                </div>
+                {% if form.username.errors %}
+                    <div class="text-danger mt-2">
+                        {% for error in form.username.errors %}
+                            <small><i class="bi bi-exclamation-circle"></i> {{ error }}</small>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label for="{{ form.email.id_for_label }}" class="form-label">
+                    <i class="bi bi-envelope-fill me-2"></i>{{ form.email.label }}
+                </label>
+                <div class="position-relative">
+                    {{ form.email }}
+                    <i class="bi bi-envelope position-absolute" style="left: 15px; top: 50%; transform: translateY(-50%); color: #f5576c;"></i>
+                </div>
+                {% if form.email.errors %}
+                    <div class="text-danger mt-2">
+                        {% for error in form.email.errors %}
+                            <small><i class="bi bi-exclamation-circle"></i> {{ error }}</small>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label for="{{ form.phone.id_for_label }}" class="form-label">
+                    <i class="bi bi-phone-fill me-2"></i>{{ form.phone.label }}
+                </label>
+                <div class="position-relative">
+                    {{ form.phone }}
+                    <i class="bi bi-phone position-absolute" style="left: 15px; top: 50%; transform: translateY(-50%); color: #f5576c;"></i>
+                </div>
+                {% if form.phone.errors %}
+                    <div class="text-danger mt-2">
+                        {% for error in form.phone.errors %}
+                            <small><i class="bi bi-exclamation-circle"></i> {{ error }}</small>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label for="{{ form.password1.id_for_label }}" class="form-label">
+                    <i class="bi bi-lock-fill me-2"></i>{{ form.password1.label }}
+                </label>
+                <div class="position-relative">
+                    {{ form.password1 }}
+                    <i class="bi bi-lock position-absolute" style="left: 15px; top: 50%; transform: translateY(-50%); color: #f5576c;"></i>
+                </div>
+                {% if form.password1.errors %}
+                    <div class="text-danger mt-2">
+                        {% for error in form.password1.errors %}
+                            <small><i class="bi bi-exclamation-circle"></i> {{ error }}</small>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="mb-4">
+                <label for="{{ form.password2.id_for_label }}" class="form-label">
+                    <i class="bi bi-lock-fill me-2"></i>{{ form.password2.label }}
+                </label>
+                <div class="position-relative">
+                    {{ form.password2 }}
+                    <i class="bi bi-shield-lock position-absolute" style="left: 15px; top: 50%; transform: translateY(-50%); color: #f5576c;"></i>
+                </div>
+                {% if form.password2.errors %}
+                    <div class="text-danger mt-2">
+                        {% for error in form.password2.errors %}
+                            <small><i class="bi bi-exclamation-circle"></i> {{ error }}</small>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-secondary-gradient w-100 mb-3">
+                <i class="bi bi-person-plus-fill me-2"></i>ثبت‌نام
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>قبلاً ثبت‌نام کرده‌اید؟ 
+                <a href="{% url 'accounts:login' %}">
+                    <strong>وارد شوید</strong>
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

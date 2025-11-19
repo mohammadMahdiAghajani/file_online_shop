@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-4 shadow-sm">
+            {% if file.thumbnail %}
+            <img src="{{ file.thumbnail.url }}" class="card-img-top" alt="{{ file.title }}" style="max-height: 360px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body">
+                <h2 class="card-title">{{ file.title }}</h2>
+                <p class="text-muted mb-4">{{ file.description }}</p>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <strong>فروشنده:</strong>
+                        <p class="mb-0">{{ file.seller.username }}</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <strong>تعداد دانلود:</strong>
+                        <p class="mb-0">{{ file.download_count }}</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <strong>دسته‌بندی‌ها:</strong>
+                        <div>
+                            {% for category in file.categories.all %}
+                            <span class="badge bg-secondary me-1 mb-1">{{ category.name }}</span>
+                            {% empty %}
+                            <span class="text-muted">ثبت نشده</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <strong>تگ‌ها:</strong>
+                        <div>
+                            {% for tag in file.tags.all %}
+                            <span class="badge bg-light text-dark border me-1 mb-1">#{{ tag.name }}</span>
+                            {% empty %}
+                            <span class="text-muted">تگی ثبت نشده است.</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if file.images.all %}
+        <div class="card mb-4">
+            <div class="card-header">گالری تصاویر</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for image in file.images.all %}
+                    <div class="col-md-4">
+                        <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:file.title }}" class="img-fluid rounded">
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>فایل‌های ضمیمه</span>
+                <small class="text-muted">برخی فایل‌ها رایگان هستند</small>
+            </div>
+            <div class="card-body">
+                {% if free_attachments %}
+                <h6>دسترسی رایگان</h6>
+                <ul class="list-group mb-3">
+                    {% for attachment in free_attachments %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>{{ attachment.title }}</span>
+                        <a href="{{ attachment.asset.url }}" class="btn btn-outline-success btn-sm" download>دانلود</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+
+                {% if paid_attachments %}
+                <h6>فایل‌های محافظت شده</h6>
+                <ul class="list-group">
+                    {% for attachment in paid_attachments %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            {{ attachment.title }}
+                            <span class="badge bg-secondary ms-2">فقط پس از خرید</span>
+                        </div>
+                        {% if can_access_paid %}
+                        <a href="{{ attachment.asset.url }}" class="btn btn-primary btn-sm" download>دانلود</a>
+                        {% else %}
+                        <span class="text-muted small">برای دانلود، محصول را خریداری کنید.</span>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+
+                {% if not free_attachments and not paid_attachments %}
+                <p class="text-muted mb-0">برای این محصول هنوز ضمیمه‌ای ثبت نشده است.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">نظرات کاربران</div>
+            <div class="card-body">
+                {% for review in reviews %}
+                <div class="border-bottom mb-3 pb-3">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ review.user.username }}</strong>
+                        <div>
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= review.rating %}
+                                    <i class="bi bi-star-fill text-warning"></i>
+                                {% else %}
+                                    <i class="bi bi-star text-secondary"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <p class="mt-2">{{ review.comment }}</p>
+                    <small class="text-muted">{{ review.created_at|date:"Y/m/d H:i" }}</small>
+                </div>
+                {% empty %}
+                <p class="text-muted">هنوز نظری ثبت نشده است.</p>
+                {% endfor %}
+
+                {% if has_purchased %}
+                <a href="{% url 'files:add_review' file.pk %}" class="btn btn-primary mt-3">افزودن نظر</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body text-center">
+                {% if has_purchased %}
+                <h4 class="text-success">شما این فایل را خریداری کرده‌اید</h4>
+                <a href="{% url 'orders:my_orders' %}" class="btn btn-success w-100">مشاهده سفارش‌ها</a>
+                {% else %}
+                {% if file.seller != user %}
+                <h4 class="text-primary mb-3">{{ file.price|floatformat:0 }} تومان</h4>
+                <a href="{% url 'orders:add_to_cart' file.pk %}" class="btn btn-primary btn-lg w-100 mb-2">افزودن به سبد خرید</a>
+                <small class="text-muted d-block">پس از خرید، همه ضمیمه‌های محافظت‌شده فعال می‌شوند.</small>
+                {% else %}
+                <p class="text-muted">این فایل متعلق به شماست.</p>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

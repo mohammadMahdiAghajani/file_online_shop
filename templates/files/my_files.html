@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .dashboard-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        border-radius: 20px;
+        padding: 1.25rem;
+        background: linear-gradient(135deg, rgba(15,32,39,0.9), rgba(32,58,67,0.9));
+        color: #fff;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+    .stat-card h5 {
+        font-size: 0.9rem;
+        margin-bottom: 0.4rem;
+        color: #cfe6ff;
+    }
+    .stat-card span {
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+    .files-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 1.5rem;
+    }
+    .file-card {
+        border-radius: 22px;
+        background: #fff;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+    .file-card img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+    }
+    .file-card-body {
+        padding: 1.25rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+    }
+    .file-card h5 {
+        margin: 0;
+        font-weight: 700;
+    }
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.2rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    .status-approved { background: rgba(46,213,115,0.15); color: #1e8449; }
+    .status-pending { background: rgba(255,193,7,0.15); color: #d48806; }
+    .status-rejected { background: rgba(255,71,87,0.15); color: #c0392b; }
+    .category-badges span {
+        display: inline-block;
+        margin: 0 0.25rem 0.25rem 0;
+        padding: 0.15rem 0.6rem;
+        border-radius: 999px;
+        background: rgba(0,0,0,0.05);
+        font-size: 0.75rem;
+    }
+    .file-card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid #f0f2f5;
+        padding: 0.75rem 1.25rem;
+        background: #fafbff;
+    }
+    .file-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+</style>
+
+<div class="dashboard-header">
+    <div>
+        <h2 class="fw-bold mb-1">مدیریت فایل‌ها</h2>
+        <p class="text-muted mb-0">در این صفحه می‌توانید محصولات خود را ویرایش و وضعیت آن‌ها را پیگیری کنید.</p>
+    </div>
+    <a href="{% url 'files:upload' %}" class="btn btn-primary btn-lg rounded-pill">افزودن محصول جدید</a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h5>کل محصولات</h5>
+            <span>{{ stats.total }}</span>
+        </div>
+        <div class="stat-card">
+            <h5>تایید شده</h5>
+            <span>{{ stats.approved }}</span>
+        </div>
+        <div class="stat-card">
+            <h5>در انتظار بررسی</h5>
+            <span>{{ stats.pending }}</span>
+        </div>
+        <div class="stat-card">
+            <h5>رد شده</h5>
+            <span>{{ stats.rejected }}</span>
+        </div>
+    </div>
+
+<div class="files-grid">
+    {% for file in files %}
+    <div class="file-card">
+        {% if file.thumbnail %}
+        <img src="{{ file.thumbnail.url }}" alt="{{ file.title }}">
+        {% else %}
+        <img src="https://via.placeholder.com/640x360.png?text=No+Image" alt="{{ file.title }}">
+        {% endif %}
+        <div class="file-card-body">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5>{{ file.title }}</h5>
+                <span class="text-primary fw-bold">{{ file.price|floatformat:0 }} تومان</span>
+            </div>
+            <div>
+                {% if file.status == 'approved' %}
+                <span class="status-pill status-approved">تایید شده</span>
+                {% elif file.status == 'pending' %}
+                <span class="status-pill status-pending">در انتظار تایید</span>
+                {% else %}
+                <span class="status-pill status-rejected">رد شده</span>
+                {% endif %}
+            </div>
+            <p class="text-muted small mb-1">{{ file.description|truncatewords:18 }}</p>
+            <div class="category-badges">
+                {% for category in file.categories.all %}
+                <span>{{ category.name }}</span>
+                {% empty %}
+                <small class="text-muted">دسته‌بندی نشده</small>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="file-card-footer">
+            <div class="text-muted small">
+                <div>دانلود: {{ file.download_count }}</div>
+                <div>تاریخ: {{ file.created_at|date:"Y/m/d" }}</div>
+            </div>
+            <div class="file-actions">
+                <a href="{% url 'files:file_detail' file.pk %}" class="btn btn-outline-secondary btn-sm">مشاهده</a>
+                <a href="{% url 'files:edit_file' file.pk %}" class="btn btn-primary btn-sm">ویرایش</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="text-center text-muted">
+        <p>هنوز فایلی منتشر نکرده‌اید.</p>
+        <a href="{% url 'files:upload' %}" class="btn btn-primary">اولین محصول را اضافه کنید</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

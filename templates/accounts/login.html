@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ورود - فروشگاه فایل{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        background-attachment: fixed;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <!-- SVG Decorations -->
+    <svg class="svg-decoration svg-decoration-1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <path fill="rgba(255,255,255,0.1)" d="M40.7,-49.8C53.5,-38.5,65.5,-26.3,70.5,-11.4C75.5,3.5,73.5,20.2,66.2,33.4C58.9,46.6,46.3,56.3,32.5,62.3C18.7,68.3,3.7,70.6,-11.2,68.4C-26.1,66.2,-41,59.5,-52.7,49.7C-64.4,39.9,-72.9,27,-74.7,13.1C-76.5,-0.8,-71.6,-15.7,-63.5,-27.6C-55.4,-39.5,-44.1,-48.4,-31.7,-59.9C-19.3,-71.4,-5.8,-85.5,4.7,-93.2C15.2,-100.9,30.4,-102.2,40.7,-49.8Z" transform="translate(100 100)" />
+    </svg>
+    
+    <svg class="svg-decoration svg-decoration-2" viewBox="0 0 150 150" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="75" cy="75" r="60" fill="rgba(255,255,255,0.1)" />
+        <circle cx="75" cy="75" r="40" fill="rgba(255,255,255,0.05)" />
+    </svg>
+
+    <div class="auth-card fade-in-up">
+        <div class="auth-header">
+            <div class="auth-icon">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z"/>
+                </svg>
+            </div>
+            <h2>خوش برگشتید!</h2>
+            <p>لطفاً به حساب کاربری خود وارد شوید</p>
+        </div>
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="mb-4">
+                <label for="{{ form.username.id_for_label }}" class="form-label">
+                    <i class="bi bi-person-fill me-2"></i>{{ form.username.label }}
+                </label>
+                <div class="position-relative">
+                    {{ form.username }}
+                    <i class="bi bi-person position-absolute" style="left: 15px; top: 50%; transform: translateY(-50%); color: #667eea;"></i>
+                </div>
+                {% if form.username.errors %}
+                    <div class="text-danger mt-2">
+                        {% for error in form.username.errors %}
+                            <small><i class="bi bi-exclamation-circle"></i> {{ error }}</small>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="mb-4">
+                <label for="{{ form.password.id_for_label }}" class="form-label">
+                    <i class="bi bi-lock-fill me-2"></i>{{ form.password.label }}
+                </label>
+                <div class="position-relative">
+                    {{ form.password }}
+                    <i class="bi bi-lock position-absolute" style="left: 15px; top: 50%; transform: translateY(-50%); color: #667eea;"></i>
+                </div>
+                {% if form.password.errors %}
+                    <div class="text-danger mt-2">
+                        {% for error in form.password.errors %}
+                            <small><i class="bi bi-exclamation-circle"></i> {{ error }}</small>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-gradient w-100 mb-3">
+                <i class="bi bi-box-arrow-in-right me-2"></i>ورود
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>حساب کاربری ندارید؟ 
+                <a href="{% url 'accounts:register' %}">
+                    <strong>همین حالا ثبت‌نام کنید</strong>
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

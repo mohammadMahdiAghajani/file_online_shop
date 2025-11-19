@@ -1,0 +1,633 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    body {
+        background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    }
+    .glass-wrapper {
+        backdrop-filter: blur(16px);
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+        padding: 2.5rem;
+        color: #fff;
+        margin-bottom: 2rem;
+    }
+    .glass-wrapper h2,
+    .glass-wrapper h5,
+    .glass-wrapper label,
+    .glass-wrapper p,
+    .glass-wrapper small {
+        color: #f8f9fa;
+    }
+    .glass-section {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 1.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        margin-bottom: 1.5rem;
+    }
+    .preview-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    .preview-card {
+        width: 130px;
+        height: 130px;
+        position: relative;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 2px dashed rgba(255, 255, 255, 0.35);
+        background: rgba(0, 0, 0, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .preview-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .preview-card button {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        border: none;
+        background: rgba(0, 0, 0, 0.5);
+        color: #fff;
+        border-radius: 999px;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+    .existing-images-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    .existing-image-card {
+        position: relative;
+        width: 130px;
+        height: 130px;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        cursor: pointer;
+    }
+    .existing-image-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .existing-image-card input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+    .existing-image-card span {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        text-align: center;
+        background: rgba(0, 0, 0, 0.5);
+        color: #fff;
+        font-size: 0.8rem;
+        padding: 0.2rem 0;
+    }
+    .existing-image-card input:checked + span {
+        background: rgba(255, 71, 87, 0.8);
+    }
+    .attachment-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+    .attachment-card {
+        width: 100%;
+        border-radius: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        background: rgba(0, 0, 0, 0.25);
+        padding: 1rem;
+        display: none;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    .attachment-card.is-active {
+        display: flex;
+    }
+    .attachment-card label {
+        color: #fff;
+        font-size: 0.9rem;
+    }
+    .attachment-card .form-control {
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+    }
+    .form-check-input {
+        width: 1.25rem;
+        height: 1.25rem;
+        border-radius: 0.35rem;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        background: rgba(255, 255, 255, 0.15);
+        cursor: pointer;
+    }
+    .form-check-input:checked {
+        background-color: #74f9ff;
+        border-color: #74f9ff;
+    }
+    .form-check-input:focus {
+        box-shadow: 0 0 0 0.2rem rgba(116, 249, 255, 0.25);
+    }
+    .file-display {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-top: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px dashed rgba(255, 255, 255, 0.2);
+    }
+    .file-display .file-name {
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 0.85rem;
+    }
+    .attachment-add-card {
+        border: 2px dashed rgba(255, 255, 255, 0.4);
+        background: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        cursor: pointer;
+        transition: border 0.2s;
+    }
+    .attachment-add-card span {
+        font-size: 2rem;
+        color: rgba(255, 255, 255, 0.8);
+    }
+    .attachment-add-card small {
+        color: rgba(255, 255, 255, 0.7);
+    }
+    .chip-box {
+        min-height: 50px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 0.75rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        background: rgba(0, 0, 0, 0.2);
+    }
+    .chip-option,
+    .chip-pill {
+        border: none;
+        border-radius: 999px;
+        padding: 0.35rem 0.9rem;
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.2s;
+    }
+    .chip-option.active {
+        background: rgba(116, 249, 255, 0.3);
+        color: #fff;
+    }
+    .chip-option:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    .chip-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    .chip-pill button {
+        background: none;
+        border: none;
+        color: #fff;
+        font-size: 0.9rem;
+        cursor: pointer;
+    }
+    .tag-input-row {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 0.75rem;
+    }
+    .tag-input-row input {
+        flex: 1;
+    }
+    .form-control,
+    .form-select {
+        background: rgba(255, 255, 255, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #fff;
+    }
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.7);
+    }
+    .form-control:focus {
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+        border-color: #74f9ff;
+        box-shadow: none;
+    }
+    .btn-glass {
+        border-radius: 999px;
+        padding-inline: 2rem;
+        background: linear-gradient(120deg, #74f9ff, #a7ff83);
+        border: none;
+        color: #053742;
+        font-weight: 600;
+    }
+    .btn-outline-light {
+        border-radius: 999px;
+        padding-inline: 2rem;
+    }
+    .text-danger {
+        color: #ffb3b3 !important;
+    }
+</style>
+
+<div class="glass-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0 fw-bold">{{ page_title }}</h2>
+        </div>
+        <a href="{% url 'files:my_files' %}" class="btn btn-outline-light">بازگشت</a>
+            </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+            {{ form.non_field_errors }}
+        </div>
+                        {% endif %}
+
+        <div class="glass-section">
+            <label class="form-label fw-semibold d-flex justify-content-between">
+                <span>گالری تصاویر</span>
+                <small class="text-muted">اولین تصویر به‌عنوان کاور نمایش داده می‌شود.</small>
+            </label>
+            {{ form.gallery_images }}
+            {% for error in form.gallery_images.errors %}
+            <div class="text-danger small mt-2">{{ error }}</div>
+            {% endfor %}
+            <div class="preview-grid" id="previewGrid"></div>
+
+            {% if existing_images %}
+            <div class="mt-4">
+                <h6 class="fw-semibold">تصاویر فعلی</h6>
+                <p class="text-muted small mb-2">برای حذف، روی تصویر کلیک کنید.</p>
+                <div class="existing-images-grid">
+                    {% for image in existing_images %}
+                    <label class="existing-image-card">
+                        <img src="{{ image.image.url }}" alt="">
+                        <input type="checkbox" name="remove_images" value="{{ image.id }}">
+                        <span>حذف</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+                        {% endif %}
+                    </div>
+
+        <div class="glass-section">
+            <div class="row g-4">
+                <div class="col-md-12">
+                    <label for="{{ form.title.id_for_label }}" class="form-label fw-semibold">{{ form.title.label }}</label>
+                    {{ form.title }}
+                    {% for error in form.title.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                <div class="col-md-12">
+                    <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold">{{ form.description.label }}</label>
+                    {{ form.description }}
+                    {% for error in form.description.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+            </div>
+                <div class="col-md-12">
+                    <label for="{{ form.price.id_for_label }}" class="form-label fw-semibold">{{ form.price.label }}</label>
+                    {{ form.price }}
+                    {% for error in form.price.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+        </div>
+    </div>
+</div>
+
+        <div class="glass-section">
+            <label class="form-label fw-semibold d-flex justify-content-between">
+                <span>دسته‌بندی‌ها (حداکثر {{ form.MAX_CATEGORIES }})</span>
+                <small class="text-muted">روی هر مورد کلیک کنید تا انتخاب شود.</small>
+            </label>
+            {{ form.categories }}
+            <div class="chip-box" id="categoryChipBox" data-limit="{{ form.MAX_CATEGORIES }}" data-target="{{ form.categories.auto_id }}">
+                {% for category in form.fields.categories.queryset %}
+                <button type="button" class="chip-option" data-value="{{ category.pk }}">{{ category.name }}</button>
+                {% endfor %}
+            </div>
+            {% for error in form.categories.errors %}
+            <div class="text-danger small mt-2">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        <div class="glass-section">
+            <label class="form-label fw-semibold d-flex justify-content-between">
+                <span>تگ‌ها (حداکثر {{ form.MAX_TAGS }})</span>
+                <small class="text-muted">حداکثر ۱۰ تگ برای جستجوی بهتر.</small>
+            </label>
+            {{ form.tags_input }}
+            <div class="chip-box" id="tagBox" data-limit="{{ form.MAX_TAGS }}" data-target="{{ form.tags_input.auto_id }}"></div>
+            {% for error in form.tags_input.errors %}
+            <div class="text-danger small mt-2">{{ error }}</div>
+            {% endfor %}
+            <div class="tag-input-row">
+                <input type="text" id="tagTextInput" class="form-control" placeholder="برچسب جدید...">
+                <button type="button" class="btn btn-outline-light" id="addTagBtn">افزودن</button>
+            </div>
+        </div>
+
+        <div class="glass-section">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">فایل‌های ضمیمه (حداقل یکی رایگان یا پولی)</h5>
+                <small class="text-muted">برای هر فایل مشخص کنید رایگان است یا بعد از خرید فعال می‌شود.</small>
+            </div>
+            {{ attachment_formset.management_form }}
+            {% if attachment_formset.non_form_errors %}
+            <div class="alert alert-danger">
+                {{ attachment_formset.non_form_errors }}
+            </div>
+                        {% endif %}
+            <div class="attachment-grid" id="attachmentGrid" data-max="5">
+                {% for attachment_form in attachment_formset %}
+                <div class="attachment-card {% if attachment_form.instance.pk or attachment_form.errors %}is-active{% endif %}"
+                     data-index="{{ forloop.counter0 }}"
+                     data-initial="{% if attachment_form.instance.pk %}true{% else %}false{% endif %}"
+                     data-errors="{% if attachment_form.errors %}true{% else %}false{% endif %}">
+                    {% for hidden in attachment_form.hidden_fields %}{{ hidden }}{% endfor %}
+                    <label class="form-label fw-semibold">{{ attachment_form.title.label }}</label>
+                    {{ attachment_form.title }}
+                    {% for error in attachment_form.title.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+
+                    <label class="form-label fw-semibold">{{ attachment_form.asset.label }}</label>
+                    {{ attachment_form.asset }}
+                    <div class="file-display" data-input-id="{{ attachment_form.asset.id_for_label }}">
+                        <button type="button" class="btn btn-outline-light btn-sm">انتخاب فایل</button>
+                        <span class="file-name">فایلی انتخاب نشده است</span>
+                    </div>
+                    {% for error in attachment_form.asset.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+
+                    <div class="form-check mt-2">
+                        {{ attachment_form.is_free }}
+                        <label class="form-check-label ms-2">{{ attachment_form.is_free.label }}</label>
+                        {% for error in attachment_form.is_free.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+
+                    {% if attachment_form.can_delete %}
+                    <div class="form-check mt-2">
+                        {{ attachment_form.DELETE }}
+                        <label class="form-check-label text-danger">حذف این فایل</label>
+                    </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                <button type="button" class="attachment-card attachment-add-card" id="addAttachmentCard">
+                    <span>+</span>
+                    <small>افزودن فایل</small>
+                </button>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-3 mt-4">
+            <a href="{% url 'files:home' %}" class="btn btn-outline-light">انصراف</a>
+            <button type="submit" class="btn btn-glass">{{ submit_label }}</button>
+    </div>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const galleryInput = document.getElementById('{{ form.gallery_images.id_for_label }}');
+        const previewGrid = document.getElementById('previewGrid');
+        const maxImages = 5;
+        let galleryFiles = [];
+
+        const syncInputFiles = () => {
+            const dt = new DataTransfer();
+            galleryFiles.slice(0, maxImages).forEach(file => dt.items.add(file));
+            galleryInput.files = dt.files;
+        };
+
+        const renderPreviews = () => {
+            previewGrid.innerHTML = '';
+            galleryFiles.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const card = document.createElement('div');
+                    card.className = 'preview-card';
+                    card.innerHTML = `
+                        <img src="${e.target.result}" alt="${file.name}">
+                        <button type="button" data-index="${index}" aria-label="حذف">&times;</button>
+                    `;
+                    previewGrid.appendChild(card);
+                };
+                reader.readAsDataURL(file);
+            });
+
+            if (galleryFiles.length < maxImages) {
+                const addCard = document.createElement('label');
+                addCard.className = 'preview-card';
+                addCard.style.borderStyle = 'dashed';
+                addCard.style.cursor = 'pointer';
+                addCard.innerHTML = '<span style="font-size:2rem;color:rgba(255,255,255,0.7);">+</span>';
+                addCard.addEventListener('click', () => galleryInput.click());
+                previewGrid.appendChild(addCard);
+            }
+        };
+
+        const addFiles = (files) => {
+            galleryFiles = galleryFiles.concat(Array.from(files)).slice(0, maxImages);
+            syncInputFiles();
+            renderPreviews();
+        };
+
+        const removeFile = (index) => {
+            galleryFiles.splice(index, 1);
+            syncInputFiles();
+            renderPreviews();
+        };
+
+        if (galleryInput) {
+            galleryInput.addEventListener('change', (e) => {
+                addFiles(e.target.files);
+            });
+            previewGrid.addEventListener('click', (event) => {
+                const btn = event.target.closest('button[data-index]');
+                if (!btn) return;
+                removeFile(parseInt(btn.dataset.index, 10));
+            });
+
+            if (galleryInput.files.length) {
+                galleryFiles = Array.from(galleryInput.files).slice(0, maxImages);
+                syncInputFiles();
+            }
+            renderPreviews();
+        }
+
+        const attachmentGrid = document.getElementById('attachmentGrid');
+        if (attachmentGrid) {
+            const attachmentCards = Array.from(attachmentGrid.querySelectorAll('.attachment-card[data-index]'));
+            const addAttachmentCard = document.getElementById('addAttachmentCard');
+            const maxAttachmentCount = parseInt(attachmentGrid.dataset.max, 10);
+
+            const refreshAttachmentCards = () => {
+                let activeCount = 0;
+                attachmentCards.forEach(card => {
+                    const inputs = card.querySelectorAll('input[type="text"], input[type="file"]');
+                    const hasValue = Array.from(inputs).some(input => input.value && input.value.trim() !== '');
+                    const isInitial = card.dataset.initial === 'true';
+                    const hasErrors = card.dataset.errors === 'true';
+
+                    if (card.classList.contains('force-show') || hasValue || isInitial || hasErrors || activeCount === 0) {
+                        card.classList.add('is-active');
+                        activeCount += 1;
+                    } else {
+                        card.classList.remove('is-active');
+                    }
+                });
+
+                if (activeCount >= maxAttachmentCount) {
+                    addAttachmentCard.classList.add('d-none');
+                } else {
+                    addAttachmentCard.classList.remove('d-none');
+                }
+            };
+
+            addAttachmentCard.addEventListener('click', () => {
+                const hiddenCard = attachmentCards.find(card => !card.classList.contains('is-active'));
+                if (hiddenCard) {
+                    hiddenCard.classList.add('is-active', 'force-show');
+                    refreshAttachmentCards();
+                }
+            });
+
+            refreshAttachmentCards();
+        }
+
+        document.querySelectorAll('.file-display').forEach(display => {
+            const inputId = display.dataset.inputId;
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const nameHolder = display.querySelector('.file-name');
+            const triggerBtn = display.querySelector('button');
+
+            const updateName = () => {
+                if (input.files && input.files.length) {
+                    nameHolder.textContent = input.files[0].name;
+                } else {
+                    nameHolder.textContent = 'فایلی انتخاب نشده است';
+                }
+            };
+
+            triggerBtn.addEventListener('click', () => input.click());
+            input.addEventListener('change', updateName);
+            updateName();
+        });
+
+        const categoryBox = document.getElementById('categoryChipBox');
+        const categorySelect = document.getElementById(categoryBox.dataset.target);
+        const categoryLimit = parseInt(categoryBox.dataset.limit, 10);
+        let selectedCategories = Array.from(categorySelect.options).filter(opt => opt.selected).map(opt => opt.value);
+
+        const updateCategoryUI = () => {
+            categoryBox.querySelectorAll('.chip-option').forEach(chip => {
+                const value = chip.dataset.value;
+                if (selectedCategories.includes(value)) {
+                    chip.classList.add('active');
+                } else {
+                    chip.classList.remove('active');
+                }
+                chip.disabled = !selectedCategories.includes(value) && selectedCategories.length >= categoryLimit;
+            });
+            Array.from(categorySelect.options).forEach(opt => {
+                opt.selected = selectedCategories.includes(opt.value);
+            });
+        };
+
+        categoryBox.addEventListener('click', (e) => {
+            if (!e.target.classList.contains('chip-option')) return;
+            const value = e.target.dataset.value;
+            if (selectedCategories.includes(value)) {
+                selectedCategories = selectedCategories.filter(v => v !== value);
+            } else if (selectedCategories.length < categoryLimit) {
+                selectedCategories.push(value);
+            }
+            updateCategoryUI();
+        });
+        updateCategoryUI();
+
+        const tagBox = document.getElementById('tagBox');
+        const tagHiddenInput = document.getElementById(tagBox.dataset.target);
+        const tagLimit = parseInt(tagBox.dataset.limit, 10);
+        const tagInput = document.getElementById('tagTextInput');
+        const addTagBtn = document.getElementById('addTagBtn');
+        let tags = tagHiddenInput.value
+            ? tagHiddenInput.value.split(',').map(t => t.trim()).filter(Boolean)
+            : [];
+
+        const renderTags = () => {
+            tagBox.innerHTML = '';
+            tags.forEach(tag => {
+                const pill = document.createElement('span');
+                pill.className = 'chip-pill';
+                pill.innerHTML = `${tag}<button type="button" aria-label="حذف" data-tag="${tag}">&times;</button>`;
+                tagBox.appendChild(pill);
+            });
+            tagHiddenInput.value = tags.join(', ');
+            tagInput.disabled = tags.length >= tagLimit;
+            addTagBtn.disabled = tags.length >= tagLimit;
+        };
+
+        tagBox.addEventListener('click', (e) => {
+            if (e.target.dataset.tag) {
+                tags = tags.filter(tag => tag !== e.target.dataset.tag);
+                renderTags();
+            }
+        });
+
+        const addTag = () => {
+            const value = tagInput.value.trim();
+            if (!value || tags.includes(value) || tags.length >= tagLimit) return;
+            tags.push(value);
+            tagInput.value = '';
+            renderTags();
+        };
+
+        addTagBtn.addEventListener('click', addTag);
+        tagInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addTag();
+            }
+        });
+
+        renderTags();
+    });
+</script>
+{% endblock %}
+

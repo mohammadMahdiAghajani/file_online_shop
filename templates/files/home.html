@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .hero {
+        background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        color: #fff;
+        border-radius: 24px;
+        padding: 3rem;
+        margin-bottom: 2rem;
+    }
+    .hero h1 {
+        font-weight: 700;
+    }
+    .category-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+    .category-tabs a {
+        border-radius: 999px;
+        padding: 0.5rem 1rem;
+        border: 1px solid rgba(15,32,39,0.2);
+        background: #fff;
+        font-weight: 500;
+        color: #203a43;
+        text-decoration: none;
+    }
+    .category-tabs a.active {
+        background: #203a43;
+        color: #fff;
+        border-color: #203a43;
+    }
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+    }
+    .product-card {
+        border-radius: 18px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+        overflow: hidden;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+    }
+    .product-card img {
+        width: 100%;
+        height: 190px;
+        object-fit: cover;
+    }
+    .product-card-body {
+        padding: 1.25rem;
+        flex: 1;
+    }
+    .product-card-footer {
+        padding: 0.75rem 1.25rem;
+        border-top: 1px solid #f0f0f0;
+        background: #fafbff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .price-slider-wrapper {
+        margin-top: 1.5rem;
+        width: 100%;
+        max-width: 600px;
+    }
+    .price-values {
+        display: flex;
+        justify-content: space-between;
+        color: #fff;
+        margin-bottom: 0.5rem;
+    }
+    .price-values span {
+        display: block;
+        font-size: 0.85rem;
+        opacity: 0.8;
+    }
+    .price-values strong {
+        font-size: 1.2rem;
+    }
+    .dual-range {
+        position: relative;
+        height: 36px;
+        direction: ltr;
+    }
+    .dual-range input[type="range"] {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        pointer-events: none;
+        -webkit-appearance: none;
+        background: none;
+        direction: ltr;
+    }
+    .dual-range input[type="range"]::-webkit-slider-thumb {
+        pointer-events: auto;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        border: 3px solid #0f2027;
+        -webkit-appearance: none;
+    }
+    .dual-range input[type="range"]::-moz-range-thumb {
+        pointer-events: auto;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        border: 3px solid #0f2027;
+    }
+    .dual-range .slider-track {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 15px;
+        height: 6px;
+        border-radius: 5px;
+        background: rgba(255,255,255,0.3);
+    }
+</style>
+
+<div class="hero text-center">
+    <h1 class="mb-3">فروشگاه فایل</h1>
+    <p class="lead mb-4">انواع مقالات، جزوات، کدهای برنامه‌نویسی، دیتاست و فایل‌های تخصصی را پیدا و دانلود کنید.</p>
+    <form method="get" class="d-flex flex-column align-items-center gap-3" style="max-width: 720px; margin: 0 auto;">
+        <div class="w-100 d-flex justify-content-center gap-2">
+            <input type="text" name="search" class="form-control form-control-lg" placeholder="جستجو..." value="{{ request.GET.search }}">
+            <button type="submit" class="btn btn-light btn-lg text-primary">جستجو</button>
+        </div>
+
+        <input type="hidden" id="minPriceInput" name="min_price" value="{{ request.GET.min_price }}">
+        <input type="hidden" id="maxPriceInput" name="max_price" value="{{ request.GET.max_price }}">
+
+        <div class="price-slider-wrapper">
+        <div class="price-values">
+            <div>
+                <span>حداکثر</span>
+                <strong id="priceMaxLabel">۱,۰۰۰,۰۰۰</strong>
+            </div>
+            <div>
+                <span>حداقل</span>
+                <strong id="priceMinLabel">۰</strong>
+            </div>
+        </div>
+            <div class="dual-range">
+                <div class="slider-track" id="sliderTrack"></div>
+                <input type="range" id="rangeLeft" min="0" max="1000000" step="10000">
+                <input type="range" id="rangeRight" min="0" max="1000000" step="10000">
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="category-tabs">
+    <a href="{% url 'files:home' %}" class="{% if not request.GET.category %}active{% endif %}">همه دسته‌ها</a>
+    {% for category in categories %}
+    <a href="?category={{ category.slug }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.min_price %}&min_price={{ request.GET.min_price }}{% endif %}{% if request.GET.max_price %}&max_price={{ request.GET.max_price }}{% endif %}"
+       class="{% if request.GET.category == category.slug %}active{% endif %}">
+        {{ category.name }}
+    </a>
+    {% endfor %}
+</div>
+
+<div class="products-grid">
+    {% for file in page_obj %}
+    <div class="product-card">
+        {% if file.thumbnail %}
+        <img src="{{ file.thumbnail.url }}" alt="{{ file.title }}">
+        {% else %}
+        <img src="https://via.placeholder.com/640x360.png?text=No+Image" alt="{{ file.title }}">
+        {% endif %}
+        <div class="product-card-body">
+            <h5 class="fw-bold mb-1">{{ file.title }}</h5>
+            <div class="text-primary fw-bold mb-2">{{ file.price|floatformat:0 }} تومان</div>
+            <p class="text-muted small mb-2">{{ file.description|truncatewords:18 }}</p>
+            <div class="text-muted small">
+                {% for category in file.categories.all|slice:":3" %}
+                <span class="badge bg-light text-dark border me-1 mb-1">{{ category.name }}</span>
+                {% empty %}
+                <span class="text-muted">بدون دسته‌بندی</span>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="product-card-footer">
+            <div class="text-muted small">دانلود: {{ file.download_count }}</div>
+            <a href="{% url 'files:file_detail' file.pk %}" class="btn btn-outline-primary btn-sm rounded-pill">مشاهده</a>
+        </div>
+    </div>
+    {% empty %}
+    <div class="text-center text-muted">
+        <p>فایلی با شرایط انتخاب‌شده یافت نشد.</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav aria-label="صفحه‌بندی" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.min_price %}&min_price={{ request.GET.min_price }}{% endif %}{% if request.GET.max_price %}&max_price={{ request.GET.max_price }}{% endif %}">قبلی</a>
+        </li>
+        {% endif %}
+        <li class="page-item active">
+            <span class="page-link">صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}</span>
+        </li>
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.min_price %}&min_price={{ request.GET.min_price }}{% endif %}{% if request.GET.max_price %}&max_price={{ request.GET.max_price }}{% endif %}">بعدی</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const leftRange = document.getElementById('rangeLeft');
+    const rightRange = document.getElementById('rangeRight');
+    const minInput = document.getElementById('minPriceInput');
+    const maxInput = document.getElementById('maxPriceInput');
+    const minLabel = document.getElementById('priceMinLabel');
+    const maxLabel = document.getElementById('priceMaxLabel');
+    const track = document.getElementById('sliderTrack');
+    if (!leftRange || !rightRange || !minInput || !maxInput) return;
+
+    const maxValue = parseInt(leftRange.max);
+    const minGap = 50000;
+
+    const formatPrice = (value) => {
+        return parseInt(value || 0).toLocaleString('fa-IR');
+    };
+
+    const setTrack = () => {
+        const start = (rightRange.value / maxValue) * 100;
+        const end = (leftRange.value / maxValue) * 100;
+        track.style.background = `linear-gradient(to right, rgba(255,255,255,0.3) ${start}%, #fff ${start}%, #fff ${end}%, rgba(255,255,255,0.3) ${end}%)`;
+    };
+
+    const syncUI = () => {
+        minInput.value = rightRange.value;
+        maxInput.value = leftRange.value;
+        minLabel.textContent = formatPrice(rightRange.value);
+        maxLabel.textContent = formatPrice(leftRange.value);
+        setTrack();
+    };
+
+    // initialize values
+    const initMin = parseInt(minInput.value) || 0;
+    const initMax = parseInt(maxInput.value) || maxValue;
+    rightRange.value = Math.max(0, Math.min(initMin, initMax - minGap));
+    leftRange.value = Math.min(maxValue, Math.max(initMax, rightRange.value + minGap));
+    syncUI();
+
+    leftRange.addEventListener('input', () => {
+        if (parseInt(leftRange.value) - parseInt(rightRange.value) <= minGap) {
+            leftRange.value = parseInt(rightRange.value) + minGap;
+        }
+        syncUI();
+    });
+
+    rightRange.addEventListener('input', () => {
+        if (parseInt(leftRange.value) - parseInt(rightRange.value) <= minGap) {
+            rightRange.value = parseInt(leftRange.value) - minGap;
+        }
+        syncUI();
+    });
+});
+</script>
+{% endblock %}
+

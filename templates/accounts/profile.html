@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}پروفایل - {{ user.username }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        background-attachment: fixed;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <!-- SVG Decorations -->
+    <svg class="svg-decoration svg-decoration-1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <path fill="rgba(255,255,255,0.1)" d="M40.7,-49.8C53.5,-38.5,65.5,-26.3,70.5,-11.4C75.5,3.5,73.5,20.2,66.2,33.4C58.9,46.6,46.3,56.3,32.5,62.3C18.7,68.3,3.7,70.6,-11.2,68.4C-26.1,66.2,-41,59.5,-52.7,49.7C-64.4,39.9,-72.9,27,-74.7,13.1C-76.5,-0.8,-71.6,-15.7,-63.5,-27.6C-55.4,-39.5,-44.1,-48.4,-31.7,-59.9C-19.3,-71.4,-5.8,-85.5,4.7,-93.2C15.2,-100.9,30.4,-102.2,40.7,-49.8Z" transform="translate(100 100)" />
+    </svg>
+    
+    <svg class="svg-decoration svg-decoration-2" viewBox="0 0 150 150" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="75" cy="75" r="60" fill="rgba(255,255,255,0.1)" />
+        <circle cx="75" cy="75" r="40" fill="rgba(255,255,255,0.05)" />
+    </svg>
+
+    <!-- Header پروفایل -->
+    <div class="profile-header fade-in-up">
+        <div class="profile-avatar">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z" fill="white"/>
+            </svg>
+        </div>
+        <div class="profile-info">
+            <h1 class="profile-name">{{ user.username }}</h1>
+            <p class="profile-email">
+                <i class="bi bi-envelope-fill me-2"></i>{{ user.email }}
+            </p>
+            {% if user.phone %}
+            <p class="profile-email">
+                <i class="bi bi-phone-fill me-2"></i>{{ user.phone }}
+            </p>
+            {% endif %}
+        </div>
+
+        <!-- آمارهای کاربر -->
+        <div class="profile-stats">
+            <div class="stat-card">
+                <span class="stat-value">{{ files_count|default:0 }}</span>
+                <span class="stat-label">فایل‌های من</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">{{ sales_count|default:0 }}</span>
+                <span class="stat-label">فروش‌ها</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">{{ purchases_count|default:0 }}</span>
+                <span class="stat-label">خریدها</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">{{ orders_count|default:0 }}</span>
+                <span class="stat-label">سفارش‌ها</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- محتوای پروفایل -->
+    <div class="profile-content">
+        <!-- فرم ویرایش اطلاعات -->
+        <div class="info-card fade-in-up profile-form-card">
+            <h3>
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3 17.25V21H6.75L17.81 9.94L14.06 6.19L3 17.25Z" fill="white"/>
+                    <path d="M20.71 7.04C21.1 6.65 21.1 6 20.71 5.62L18.37 3.29C17.98 2.9 17.33 2.9 16.95 3.29L15.12 5.12L18.87 8.87L20.71 7.04Z" fill="white"/>
+                </svg>
+                ویرایش اطلاعات کاربری
+            </h3>
+            <form method="post" class="profile-edit-form" novalidate>
+                {% csrf_token %}
+                {% if profile_form.non_field_errors %}
+                    <div class="alert alert-warning">
+                        {% for error in profile_form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <div class="row g-3">
+                    {% for field in profile_form %}
+                        <div class="col-md-6">
+                            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="form-error text-warning small mt-1">
+                                    {% for error in field.errors %}
+                                        <div><i class="bi bi-exclamation-triangle-fill me-1"></i>{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <button type="submit" class="btn btn-gradient w-100 mt-4">
+                    <i class="bi bi-save me-2"></i>ثبت تغییرات
+                </button>
+            </form>
+        </div>
+
+        <!-- کارت موجودی -->
+        <div class="info-card fade-in-up" style="animation-delay: 0.1s;">
+            <h3>
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M11.8 10.9C9.53 10.31 8.8 9.7 8.8 8.75C8.8 7.66 9.81 6.9 11.5 6.9C13.28 6.9 13.94 7.75 14 9H16.21C16.14 7.28 15.09 5.7 13 5.19V3H10V5.16C8.06 5.58 6.5 6.84 6.5 8.77C6.5 10.65 8.2 11.68 10.97 12.31C13.5 12.9 14 13.56 14 14.56C14 15.66 12.97 16.4 11.1 16.4C9.03 16.4 8.29 15.45 8.2 14H6C6.08 15.93 7.72 17.31 10 17.76V20H13V17.83C14.97 17.4 16.5 16.17 16.5 14.55C16.5 12.73 14.9 11.67 11.8 10.9Z" fill="white"/>
+                </svg>
+                موجودی حساب
+            </h3>
+            <div class="balance-card mt-3">
+                <div class="balance-label">موجودی شما</div>
+                <div class="balance-value">{{ user.balance|floatformat:0 }} تومان</div>
+            </div>
+        </div>
+
+        <!-- اطلاعات شخصی -->
+        <div class="info-card fade-in-up" style="animation-delay: 0.2s;">
+            <h3>
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z" fill="white"/>
+                </svg>
+                اطلاعات شخصی
+            </h3>
+            <div class="info-item">
+                <span class="info-label">نام کاربری</span>
+                <span class="info-value">{{ user.username }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">ایمیل</span>
+                <span class="info-value">{{ user.email }}</span>
+            </div>
+            {% if user.phone %}
+            <div class="info-item">
+                <span class="info-label">شماره تماس</span>
+                <span class="info-value">{{ user.phone }}</span>
+            </div>
+            {% else %}
+            <div class="info-item">
+                <span class="info-label">شماره تماس</span>
+                <span class="info-value text-muted">ثبت نشده</span>
+            </div>
+            {% endif %}
+            <div class="info-item">
+                <span class="info-label">تاریخ عضویت</span>
+                <span class="info-value">{{ user.created_at|date:"Y/m/d" }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">آخرین بروزرسانی</span>
+                <span class="info-value">{{ user.updated_at|date:"Y/m/d H:i" }}</span>
+            </div>
+        </div>
+
+        <!-- آمار فعالیت -->
+        <div class="info-card fade-in-up" style="animation-delay: 0.3s;">
+            <h3>
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M16 6L18.29 8.29L13.41 13.17L9.41 9.17L2 16.59L3.41 18L9.41 12L13.41 16L19.71 9.71L22 12V6H16Z" fill="white"/>
+                </svg>
+                آمار فعالیت
+            </h3>
+            <div class="info-item">
+                <span class="info-label">
+                    <i class="bi bi-folder-fill me-2"></i>تعداد فایل‌های آپلود شده
+                </span>
+                <span class="info-value">{{ files_count|default:0 }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">
+                    <i class="bi bi-cart-check-fill me-2"></i>تعداد فروش‌ها
+                </span>
+                <span class="info-value">{{ sales_count|default:0 }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">
+                    <i class="bi bi-bag-fill me-2"></i>تعداد خریدها
+                </span>
+                <span class="info-value">{{ purchases_count|default:0 }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">
+                    <i class="bi bi-receipt-cutoff me-2"></i>تعداد سفارش‌های تکمیل شده
+                </span>
+                <span class="info-value">{{ orders_count|default:0 }}</span>
+            </div>
+        </div>
+
+        <!-- دسترسی سریع -->
+        <div class="info-card fade-in-up" style="animation-delay: 0.4s;">
+            <h3>
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3 13H11V3H3V13ZM3 21H11V15H3V21ZM13 21H21V11H13V21ZM13 3V9H21V3H13Z" fill="white"/>
+                </svg>
+                دسترسی سریع
+            </h3>
+            <div class="d-grid gap-3 mt-3">
+                <a href="{% url 'files:upload' %}" class="btn btn-gradient">
+                    <i class="bi bi-cloud-upload-fill me-2"></i>آپلود فایل جدید
+                </a>
+                <a href="{% url 'files:my_files' %}" class="btn btn-secondary-gradient">
+                    <i class="bi bi-folder-fill me-2"></i>فایل‌های من
+                </a>
+                <a href="{% url 'orders:my_orders' %}" class="btn btn-gradient">
+                    <i class="bi bi-receipt-cutoff me-2"></i>سفارش‌های من
+                </a>
+                <a href="{% url 'orders:cart' %}" class="btn btn-secondary-gradient">
+                    <i class="bi bi-cart-fill me-2"></i>سبد خرید
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>سبد خرید</h2>
+
+{% if items %}
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>عنوان فایل</th>
+                <th>قیمت</th>
+                <th>عملیات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.file.title }}</td>
+                <td>{{ item.price|floatformat:0 }} تومان</td>
+                <td>
+                    <a href="{% url 'orders:remove_from_cart' item.pk %}" class="btn btn-danger btn-sm">حذف</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th>مجموع:</th>
+                <th>{{ order.total_amount|floatformat:0 }} تومان</th>
+                <th></th>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<div class="mt-4">
+    <p><strong>موجودی شما:</strong> {{ user.balance|floatformat:0 }} تومان</p>
+    {% if user.balance >= order.total_amount %}
+    <form method="post" action="{% url 'orders:checkout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success btn-lg">تسویه حساب</button>
+    </form>
+    {% else %}
+    <div class="alert alert-warning">
+        موجودی شما کافی نیست. لطفاً حساب خود را شارژ کنید.
+    </div>
+    {% endif %}
+</div>
+{% else %}
+<div class="alert alert-info">سبد خرید شما خالی است.</div>
+<a href="{% url 'files:home' %}" class="btn btn-primary">مشاهده فایل‌ها</a>
+{% endif %}
+{% endblock %}
+
